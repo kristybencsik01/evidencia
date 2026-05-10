@@ -1,0 +1,126 @@
+{
+  "project_name": "Slovak Customs/Police Field Inspection App",
+  "theme": "Light",
+  "archetype": "Archetype 4: Swiss & High-Contrast",
+  "design_philosophy": "Utilitarian, authoritative, and frictionless. Designed for one-handed field use by Slovak police and customs officers under pressure. Stark contrasts, massive touch targets, and brutalist-utility legibility. No fluff, pure function.",
+  "typography": {
+    "heading_font": "IBM Plex Sans",
+    "body_font": "Work Sans",
+    "scales": {
+      "h1": "text-4xl sm:text-5xl font-black tracking-tighter text-slate-900",
+      "h2": "text-2xl sm:text-3xl font-bold tracking-tight text-slate-900",
+      "h3": "text-xl sm:text-2xl font-bold text-slate-900",
+      "body": "text-base font-medium leading-relaxed text-slate-800",
+      "labels": "text-xs font-bold uppercase tracking-[0.2em] text-slate-500",
+      "data_value": "text-lg font-bold text-slate-900"
+    },
+    "rules": "Never center-align forms or lists. Left-align for rapid scanning. Use tracking-tight for all headings."
+  },
+  "color_palette": {
+    "background": "bg-slate-50",
+    "surface": "bg-white",
+    "primary": "bg-blue-800 text-white hover:bg-blue-900",
+    "secondary": "bg-slate-200 text-slate-900 hover:bg-slate-300",
+    "accent_danger": "bg-red-600 text-white hover:bg-red-700",
+    "accent_warning": "bg-amber-400 text-slate-900 hover:bg-amber-500",
+    "accent_success": "bg-emerald-600 text-white hover:bg-emerald-700",
+    "text_main": "text-slate-900",
+    "text_muted": "text-slate-500",
+    "border": "border-slate-300"
+  },
+  "spacing_and_layout": {
+    "philosophy": "Generous touch zones, compact functional groups. Mobile-first grid.",
+    "container_padding": "p-4 sm:p-6",
+    "gap": "gap-4 sm:gap-6",
+    "touch_targets": "min-h-[3rem] (48px) for all interactive elements to prevent fat-finger errors outdoors."
+  },
+  "surface_styles": {
+    "cards": "bg-white border-2 border-slate-200 rounded-none shadow-none",
+    "inputs": "bg-slate-50 border-2 border-slate-300 rounded-none focus:border-blue-800 focus:bg-white focus:ring-0 p-4 min-h-[48px] text-lg font-bold",
+    "buttons": "rounded-none uppercase tracking-widest font-bold min-h-[56px] flex items-center justify-center",
+    "badges": "rounded-none px-2 py-1 text-xs font-bold uppercase border"
+  },
+  "animations": {
+    "interactions": "transition-transform active:scale-95 duration-100",
+    "page_transitions": "Minimal. Instant feedback on tap. Haptic-like visual snaps."
+  },
+  "components_strategy": {
+    "forms": "Avoid native dropdowns (<select>) on mobile. Use Shadcn Radio Groups or large Toggle Groups wrapped in grid for categories like 'Typ MDP' and 'Výsledok kontroly'.",
+    "icons": "lucide-react. Bold, unabashedly large icons (24px - 32px) for fast visual parsing.",
+    "tables": "On mobile, render tables as stacked bento-style cards. On PDF, render as strict high-contrast data tables."
+  },
+  "media_assets": {
+    "hero_image": {
+      "url": "https://images.unsplash.com/photo-1708632959830-860929c71ae4?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzh8MHwxfHNlYXJjaHwyfHxldXJvcGVhbiUyMHBvbGljZSUyMGNhciUyMGxpZ2h0c3xlbnwwfHx8fDE3Nzg0NDI4NjZ8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Abstract close up of a police car light. Use on the Splash/Start Shift screen.",
+      "implementation": "Overlay with bg-slate-900/70. Text on top MUST be white. Do not obscure the main UI with this image, keep it restricted to top 30vh."
+    },
+    "border_image": {
+      "url": "https://images.pexels.com/photos/34570226/pexels-photo-34570226.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Border patrol/police interaction. Can be used as a subtle background element in success screens or empty states."
+    }
+  },
+  "screens_and_flows": [
+    {
+      "name": "Úvodná obrazovka (Shift Setup)",
+      "description": "Initial setup for the shift.",
+      "elements": [
+        "Hero image (police lights) at the top with gradient mask.",
+        "App Title (e.g., 'EVIDENCIA MDP') in massive H1.",
+        "Date picker (defaults to today).",
+        "Shift Toggle: massive 2-column grid button (Denná / Nočná).",
+        "Inputs for Officer Names (Mená príslušníkov).",
+        "Sticky Bottom CTA: 'Začať Službu' (Start Shift)."
+      ]
+    },
+    {
+      "name": "Zoznam Miest (Locations List)",
+      "description": "List of inspection checkpoints visited during the shift.",
+      "elements": [
+        "Header showing current shift info (Date, Shift type, Officers).",
+        "List of locations as thick-bordered cards showing location name and count of inspected vehicles.",
+        "Massive primary CTA: 'Pridať Miesto Kontroly' (Add Location)."
+      ]
+    },
+    {
+      "name": "Záznam Kontroly (Inspection Form - per vehicle)",
+      "description": "Core data entry form for a specific vehicle.",
+      "elements": [
+        "Time inputs (Začiatok/Koniec kontroly).",
+        "EČV (License Plate) - massive input field, uppercase auto-format.",
+        "Typ MDP (Vehicle type) - 2x2 Toggle Grid (Osobné auto, Dodávka, Kamión, Autobus).",
+        "Driver info (Meno + Priezvisko).",
+        "Rozsah kontroly (Scope of inspection).",
+        "Výsledok (Result) - massive colored toggle grid (Negatívne [Green], Daňové porušenie [Red], Colné porušenie [Red], Bloková pokuta [Amber]).",
+        "Kto zastavil / Kto kontroloval (Who stopped / checked)."
+      ]
+    },
+    {
+      "name": "PDF Generovanie & Zdieľanie (Export)",
+      "description": "Final summary screen allowing export.",
+      "elements": [
+        "Visual preview of the generated table.",
+        "Official Header: Zmena, Dátum, Denná/Nočná, Príslušníci.",
+        "Table of all vehicles checked.",
+        "Footer placeholder for signatures and stamps.",
+        "Sticky Bottom CTA: 'Zdieľať PDF' (Share/Email)."
+      ]
+    }
+  ],
+  "accessibility": {
+    "contrast": "Strict APCA/WCAG AA compliance. Use text-white on blue/red/green backgrounds.",
+    "touch": "Minimum 48x48px touch targets for everything.",
+    "focus": "focus:ring-4 focus:ring-blue-800/30 outline-none.",
+    "test_ids": "Mandatory data-testid on every input, button, and card."
+  },
+  "instructions_to_main_agent": [
+    "Build the application as a mobile-first PWA using React JS, Tailwind, and Shadcn primitives (simulating the requested mobile app layout in the browser).",
+    "Language MUST be strictly Slovak across the entire UI.",
+    "Use strict, flat, brutalist borders (border-2, rounded-none). DO NOT add soft shadows or glassmorphism. This is a government field app.",
+    "Form inputs must be huge to accommodate gloved/rushed hands.",
+    "Replace standard dropdowns with toggle groups/radio grids (grid-cols-2) for faster tapping.",
+    "Implement actual PDF generation (using jsPDF, html2canvas, or react-pdf) matching the exact requested format: Header, Table of vehicles, Footer with signature lines.",
+    "Install and use 'lucide-react' for clear iconography.",
+    "Store the shift state globally or in local storage so it persists when navigating between locations and vehicle forms."
+  ]
+}
