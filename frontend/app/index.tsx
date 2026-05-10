@@ -122,7 +122,7 @@ export default function Index() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.hero}>
-            <Image source={{ uri: HERO_IMG }} style={styles.heroImg} />
+            <Image source={{ uri: HERO_IMG }} style={styles.heroImg} resizeMode="cover" />
             <View style={styles.heroOverlay} />
             <View style={styles.heroContent}>
               <Text style={styles.heroKicker}>EVIDENCIA</Text>
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   scroll: { paddingBottom: spacing.xxl },
   hero: { height: 220, position: 'relative', marginBottom: spacing.lg },
-  heroImg: { width: '100%', height: '100%', resizeMode: 'cover' },
+  heroImg: { width: '100%', height: '100%' },
   heroOverlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: 'rgba(15,23,42,0.72)',
