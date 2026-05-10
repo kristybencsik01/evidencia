@@ -1,0 +1,41 @@
+{
+  "summary": "First iteration. Slovak MDP evidencia app (Expo/React Native + FastAPI + Mongo). Tested 16 backend endpoints via pytest and the main green-path UI flow via Playwright mobile viewport. All backend tests pass (16/16) including create/list/get/delete on shifts, places, records, nested shift response, cascading deletes, and 404 cases. The frontend home screen renders, date/shift/officers controls work, and starting a shift successfully creates the resource and navigates to the shift screen showing shift-summary with date, shift type, officers and counters (0 miest / 0 zaznamov). No _id leakage in any response.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/shifts", "issue": "Returns 200 instead of 201 for creation (FastAPI default). Not blocking, but 201 would be more idiomatic."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "index", "issues": ["Console warning: 'Image: style.resizeMode is deprecated. Please use props.resizeMode' — move resizeMode from style to prop on hero <Image>."]},
+      {"screen": "shift/[id]", "issues": ["Console warning: 'props.pointerEvents is deprecated. Use style.pointerEvents' — most likely from a library; verify no app-level usage."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_mdp_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Optional: replace style.resizeMode with <Image resizeMode=\"cover\" /> prop in /app/frontend/app/index.tsx (heroImg).",
+    "Optional: return HTTP 201 from POST /api/shifts, /api/shifts/{id}/places and /api/places/{id}/records using status_code=201 in route decorators."
+  ],
+  "critical_code_review_comments": [
+    "server.py uses .dict() (Pydantic v1 API). If pydantic v2 is installed it still works due to compat shim but consider migrating to .model_dump() to avoid future deprecation.",
+    "No input validation on enum-like fields (shift_type, vehicle_type, result). Currently accepts any string. Consider Literal types for stricter validation.",
+    "No length limits on string fields (ecv, names, scope) — could allow oversized payloads.",
+    "api.ts BASE may be undefined; current handling only warns. Fail-fast on missing EXPO_PUBLIC_BACKEND_URL would be safer."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_mdp_api.py (new)"
+  ],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "Test data prefixed with TEST_ created and cleaned up by tests. The Playwright run left one shift (date 10.05.2026, denna, TEST_Jan Novak + TEST_Peter Kovac) in Mongo; harmless.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "All MDP backend endpoints verified. Frontend home -> shift navigation works. Not yet tested via Playwright: place modal flow on shift screen, record form on place screen, PDF generation (skipped — requires native expo-print). If retesting, also exercise /app/frontend/app/place/[id].tsx and /app/frontend/app/record/new.tsx using testIDs from those files.",
+  "rca_of_issue": "No bugs found — green path."
+}
