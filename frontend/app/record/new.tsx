@@ -21,6 +21,7 @@ import {
   touchTarget,
   VEHICLE_TYPES,
   RESULTS,
+  SCOPE_OPTIONS,
 } from '../../src/theme';
 import { api, Place } from '../../src/api';
 
@@ -70,7 +71,7 @@ export default function NewRecord() {
         setOfficers(off);
         if (off.length > 0) {
           setStoppedBy(off[0]);
-          setControlledBy(off[0]);
+          setControlledByList([off[0]]);
         }
       } catch (e: any) {
         Alert.alert('Chyba', e?.message ?? 'Nepodarilo sa načítať kontext.');
@@ -85,8 +86,8 @@ export default function NewRecord() {
     if (!cleanEcv) return Alert.alert('Chýba EČV', 'Zadaj evidenčné číslo vozidla.');
     if (!firstName.trim() || !lastName.trim())
       return Alert.alert('Chýbajú údaje', 'Zadaj meno a priezvisko vodiča.');
-    if (!stoppedBy.trim() || !controlledBy.trim())
-      return Alert.alert('Chýbajú údaje', 'Vyber kto zastavil a kto kontroloval.');
+    if (!stoppedBy.trim() || controlledByList.length === 0)
+      return Alert.alert('Chýbajú údaje', 'Vyber kto zastavil a aspoň jedného kto kontroloval.');
 
     try {
       setSubmitting(true);
@@ -95,12 +96,12 @@ export default function NewRecord() {
         vehicle_type: vehicleType,
         driver_first_name: firstName.trim(),
         driver_last_name: lastName.trim(),
-        scope: scope.trim(),
+        scope: scopeItems.join(', '),
         result,
         start_time: normalizeTime(startTime) || startTime,
         end_time: normalizeTime(endTime) || endTime,
         stopped_by: stoppedBy.trim(),
-        controlled_by: controlledBy.trim(),
+        controlled_by: controlledByList.join(', '),
       });
       router.back();
     } catch (e: any) {
@@ -230,15 +231,33 @@ export default function NewRecord() {
 
           {/* Rozsah */}
           <Text style={styles.label}>Rozsah vykonanej kontroly</Text>
-          <TextInput
-            style={[styles.input, styles.textarea]}
-            value={scope}
-            onChangeText={setScope}
-            placeholder="napr. doklady, technický stav, alkohol, náklad..."
-            placeholderTextColor={colors.textMuted}
-            multiline
-            testID="scope-input"
-          />
+          <View style={styles.scopeList}>
+            {SCOPE_OPTIONS.map((opt) => {
+              const active = scopeItems.includes(opt.label);
+              return (
+                <TouchableOpacity
+                  key={opt.key}
+                  style={[styles.scopeRow, active && styles.scopeRowActive]}
+                  onPress={() =>
+                    setScopeItems((prev) =>
+                      prev.includes(opt.label)
+                        ? prev.filter((l) => l !== opt.label)
+                        : [...prev, opt.label],
+                    )
+                  }
+                  testID={`scope-${opt.key}`}
+                  activeOpacity={0.8}
+                >
+                  <View style={[styles.checkbox, active && styles.checkboxActive]}>
+                    {active && <Ionicons name="checkmark" size={20} color="#fff" />}
+                  </View>
+                  <Text style={[styles.scopeText, active && styles.scopeTextActive]}>
+                    {opt.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
 
           {/* Výsledok */}
           <Text style={styles.label}>Výsledok kontroly</Text>
@@ -298,19 +317,31 @@ export default function NewRecord() {
             />
           )}
 
-          {/* Kto kontroloval */}
-          <Text style={styles.label}>Kto kontroloval</Text>
+          {/* Kto kontroloval — multi-select */}
+          <Text style={styles.label}>Kto kontroloval (možno viacerí)</Text>
           {officers.length > 0 ? (
             <View style={styles.chipRow}>
               {officers.map((o) => {
-                const active = controlledBy === o;
+                const active = controlledByList.includes(o);
                 return (
                   <TouchableOpacity
                     key={o}
                     style={[styles.chip, active && styles.chipActive]}
-                    onPress={() => setControlledBy(o)}
+                    onPress={() =>
+                      setControlledByList((prev) =>
+                        prev.includes(o) ? prev.filter((x) => x !== o) : [...prev, o],
+                      )
+                    }
                     testID={`controlled-${o}`}
                   >
+                    {active && (
+                      <Ionicons
+                        name="checkmark"
+                        size={16}
+                        color="#fff"
+                        style={{ marginRight: 4 }}
+                      />
+                    )}
                     <Text style={[styles.chipText, active && styles.chipTextActive]}>{o}</Text>
                   </TouchableOpacity>
                 );
@@ -319,9 +350,16 @@ export default function NewRecord() {
           ) : (
             <TextInput
               style={styles.input}
-              value={controlledBy}
-              onChangeText={setControlledBy}
-              placeholder="Meno a priezvisko"
+              value={controlledByList.join(', ')}
+              onChangeText={(t) =>
+                setControlledByList(
+                  t
+                    .split(',')
+                    .map((s) => s.trim())
+                    .filter((s) => s.length > 0),
+                )
+              }
+              placeholder="Meno a priezvisko (oddelené čiarkou)"
               placeholderTextColor={colors.textMuted}
             />
           )}
@@ -440,6 +478,7 @@ const styles = StyleSheet.create({
   chip: {
     paddingHorizontal: spacing.md,
     height: 52,
+    flexDirection: 'row',
     borderWidth: 2,
     borderColor: colors.text,
     backgroundColor: colors.surface,
@@ -449,6 +488,30 @@ const styles = StyleSheet.create({
   chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipText: { fontWeight: '800', color: colors.text, letterSpacing: 0.5, fontSize: 14 },
   chipTextActive: { color: '#fff' },
+  scopeList: { gap: spacing.sm },
+  scopeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.md,
+    borderWidth: 2,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    minHeight: touchTarget,
+  },
+  scopeRowActive: { borderColor: colors.primary, backgroundColor: '#EFF6FF' },
+  checkbox: {
+    width: 28,
+    height: 28,
+    borderWidth: 2,
+    borderColor: colors.text,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#fff',
+  },
+  checkboxActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  scopeText: { flex: 1, fontSize: 15, fontWeight: '700', color: colors.text },
+  scopeTextActive: { color: colors.primary },
   bottomBar: {
     flexDirection: 'row',
     gap: spacing.sm,

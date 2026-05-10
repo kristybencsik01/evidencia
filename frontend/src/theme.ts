@@ -48,6 +48,13 @@ export const VEHICLE_TYPES = [
   { key: 'autobus', label: 'Autobus' },
 ] as const;
 
+export const SCOPE_OPTIONS = [
+  { key: 'cv_vonk', label: 'Čiastočná vnútorná a vonkajšia kontrola MDP' },
+  { key: 'doklady', label: 'Kontrola dokladov' },
+  { key: 'adr', label: 'Kontrola ADR' },
+  { key: 'taxi', label: 'Kontrola Taxislužby' },
+] as const;
+
 export const RESULTS = [
   { key: 'Negativne', label: 'Negatívne', color: colors.success },
   { key: 'Danove porusenie', label: 'Daňové porušenie', color: colors.danger },
