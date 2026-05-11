@@ -16,7 +16,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing, fontSizes, touchTarget } from '../src/theme';
+import { colors, spacing, fontSizes, touchTarget, OFFICER_ROSTER } from '../src/theme';
 import { api, Shift } from '../src/api';
 
 const HERO_IMG =
@@ -40,7 +40,9 @@ export default function Index() {
   const router = useRouter();
   const [date, setDate] = useState<string>(todayIso());
   const [shiftType, setShiftType] = useState<'denna' | 'nocna'>('denna');
-  const [officers, setOfficers] = useState<string[]>(['', '']);
+  const [selectedOfficers, setSelectedOfficers] = useState<string[]>([]);
+  const [customOfficers, setCustomOfficers] = useState<string[]>([]);
+  const [customInput, setCustomInput] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [history, setHistory] = useState<Shift[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(true);
@@ -61,18 +63,27 @@ export default function Index() {
     }
   }
 
-  function updateOfficer(idx: number, value: string) {
-    setOfficers((prev) => prev.map((o, i) => (i === idx ? value : o)));
+  function toggleOfficer(name: string) {
+    setSelectedOfficers((prev) =>
+      prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name],
+    );
   }
 
-  function addOfficer() {
-    if (officers.length >= 6) return;
-    setOfficers((prev) => [...prev, '']);
+  function addCustomOfficer() {
+    const name = customInput.trim();
+    if (!name) return;
+    if (customOfficers.includes(name) || OFFICER_ROSTER.includes(name as any)) {
+      setCustomInput('');
+      return;
+    }
+    setCustomOfficers((prev) => [...prev, name]);
+    setSelectedOfficers((prev) => [...prev, name]);
+    setCustomInput('');
   }
 
-  function removeOfficer(idx: number) {
-    if (officers.length <= 1) return;
-    setOfficers((prev) => prev.filter((_, i) => i !== idx));
+  function removeCustomOfficer(name: string) {
+    setCustomOfficers((prev) => prev.filter((n) => n !== name));
+    setSelectedOfficers((prev) => prev.filter((n) => n !== name));
   }
 
   function adjustDate(deltaDays: number) {
@@ -85,14 +96,17 @@ export default function Index() {
   }
 
   async function startShift() {
-    const cleanOfficers = officers.map((o) => o.trim()).filter((o) => o.length > 0);
-    if (cleanOfficers.length === 0) {
-      Alert.alert('Chýbajú údaje', 'Zadaj aspoň jedného príslušníka.');
+    if (selectedOfficers.length === 0) {
+      Alert.alert('Chýbajú údaje', 'Vyber aspoň jedného príslušníka.');
       return;
     }
     try {
       setSubmitting(true);
-      const shift = await api.createShift({ date, shift_type: shiftType, officers: cleanOfficers });
+      const shift = await api.createShift({
+        date,
+        shift_type: shiftType,
+        officers: selectedOfficers,
+      });
       router.push(`/shift/${shift.id}`);
     } catch (e: any) {
       Alert.alert('Chyba', e?.message ?? 'Nepodarilo sa začať službu.');
@@ -126,8 +140,8 @@ export default function Index() {
             <View style={styles.heroOverlay} />
             <View style={styles.heroContent}>
               <Text style={styles.heroKicker}>EVIDENCIA</Text>
-              <Text style={styles.heroTitle}>KONTROLA MDP</Text>
-              <Text style={styles.heroSub}>Motorové dopravné prostriedky</Text>
+              <Text style={styles.heroTitle}>KONTROLOVANÝCH MDP</Text>
+              <Text style={styles.heroSub}>pre zmenu kpt. Ing. Tibor Dobó</Text>
             </View>
           </View>
 
@@ -192,38 +206,84 @@ export default function Index() {
           </View>
 
           <View style={styles.section}>
-            <View style={styles.officerHeader}>
-              <Text style={styles.sectionLabel}>Príslušníci</Text>
+            <Text style={styles.sectionLabel}>Príslušníci v službe</Text>
+
+            <View style={styles.rosterList}>
+              {OFFICER_ROSTER.map((name) => {
+                const active = selectedOfficers.includes(name);
+                return (
+                  <TouchableOpacity
+                    key={name}
+                    style={[styles.rosterRow, active && styles.rosterRowActive]}
+                    onPress={() => toggleOfficer(name)}
+                    testID={`officer-roster-${name}`}
+                    activeOpacity={0.8}
+                  >
+                    <View style={[styles.checkbox, active && styles.checkboxActive]}>
+                      {active && <Ionicons name="checkmark" size={20} color="#fff" />}
+                    </View>
+                    <Text style={[styles.rosterText, active && styles.rosterTextActive]}>
+                      {name}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+
+              {customOfficers.map((name) => {
+                const active = selectedOfficers.includes(name);
+                return (
+                  <View key={name} style={[styles.rosterRow, active && styles.rosterRowActive]}>
+                    <TouchableOpacity
+                      style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}
+                      onPress={() => toggleOfficer(name)}
+                      activeOpacity={0.8}
+                      testID={`officer-custom-${name}`}
+                    >
+                      <View style={[styles.checkbox, active && styles.checkboxActive]}>
+                        {active && <Ionicons name="checkmark" size={20} color="#fff" />}
+                      </View>
+                      <Text
+                        style={[
+                          styles.rosterText,
+                          active && styles.rosterTextActive,
+                          { marginLeft: spacing.md },
+                        ]}
+                      >
+                        {name}
+                      </Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => removeCustomOfficer(name)}
+                      style={styles.iconBtn}
+                      testID={`officer-custom-remove-${name}`}
+                    >
+                      <Ionicons name="close" size={22} color={colors.danger} />
+                    </TouchableOpacity>
+                  </View>
+                );
+              })}
+            </View>
+
+            <Text style={[styles.subLabel, { marginTop: spacing.md }]}>Pridať iného príslušníka</Text>
+            <View style={styles.customRow}>
+              <TextInput
+                style={[styles.input, { flex: 1 }]}
+                placeholder="Hodnosť, meno a priezvisko"
+                placeholderTextColor={colors.textMuted}
+                value={customInput}
+                onChangeText={setCustomInput}
+                onSubmitEditing={addCustomOfficer}
+                returnKeyType="done"
+                testID="officer-custom-input"
+              />
               <TouchableOpacity
-                style={styles.smallBtn}
-                onPress={addOfficer}
-                testID="officer-add"
+                style={styles.addCustomBtn}
+                onPress={addCustomOfficer}
+                testID="officer-custom-add"
               >
-                <Ionicons name="add" size={20} color="#fff" />
-                <Text style={styles.smallBtnText}>Pridať</Text>
+                <Ionicons name="add" size={24} color="#fff" />
               </TouchableOpacity>
             </View>
-            {officers.map((o, idx) => (
-              <View key={idx} style={styles.officerRow}>
-                <TextInput
-                  style={styles.input}
-                  placeholder={`Príslušník ${idx + 1} — meno a priezvisko`}
-                  placeholderTextColor={colors.textMuted}
-                  value={o}
-                  onChangeText={(t) => updateOfficer(idx, t)}
-                  testID={`officer-input-${idx}`}
-                />
-                {officers.length > 1 && (
-                  <TouchableOpacity
-                    style={styles.removeBtn}
-                    onPress={() => removeOfficer(idx)}
-                    testID={`officer-remove-${idx}`}
-                  >
-                    <Ionicons name="close" size={22} color={colors.danger} />
-                  </TouchableOpacity>
-                )}
-              </View>
-            ))}
           </View>
 
           <TouchableOpacity
@@ -393,6 +453,46 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: spacing.sm,
+  },
+  rosterList: { gap: spacing.sm },
+  rosterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.md,
+    borderWidth: 2,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    minHeight: touchTarget,
+  },
+  rosterRowActive: { borderColor: colors.primary, backgroundColor: '#EFF6FF' },
+  checkbox: {
+    width: 28,
+    height: 28,
+    borderWidth: 2,
+    borderColor: colors.text,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#fff',
+  },
+  checkboxActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  rosterText: { flex: 1, fontSize: 15, fontWeight: '700', color: colors.text },
+  rosterTextActive: { color: colors.primary },
+  subLabel: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: colors.textMuted,
+    letterSpacing: 2,
+    textTransform: 'uppercase',
+    marginBottom: 6,
+  },
+  customRow: { flexDirection: 'row', gap: spacing.sm },
+  addCustomBtn: {
+    width: touchTarget,
+    height: touchTarget,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   smallBtn: {
     flexDirection: 'row',

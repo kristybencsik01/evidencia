@@ -50,12 +50,12 @@ export default function NewRecord() {
   const [vehicleType, setVehicleType] = useState<string>('osobne');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-  const [scope, setScope] = useState('');
+  const [scopeItems, setScopeItems] = useState<string[]>([]);
   const [result, setResult] = useState<string>('Negativne');
   const [startTime, setStartTime] = useState(nowHHMM());
   const [endTime, setEndTime] = useState('');
   const [stoppedBy, setStoppedBy] = useState('');
-  const [controlledBy, setControlledBy] = useState('');
+  const [controlledByList, setControlledByList] = useState<string[]>([]);
 
   const [submitting, setSubmitting] = useState(false);
 

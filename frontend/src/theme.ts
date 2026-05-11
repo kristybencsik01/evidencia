@@ -41,6 +41,13 @@ export const fontSizes = {
 
 export const touchTarget = 56;
 
+export const OFFICER_ROSTER = [
+  'stržm. Kristián Bencsik',
+  'nstržm. Norbert Nagy',
+  'kpt. Ing. Tibor Dobó',
+  'por. Ing. Csilla Illésová',
+] as const;
+
 export const VEHICLE_TYPES = [
   { key: 'osobne', label: 'Osobné auto' },
   { key: 'dodavka', label: 'Dodávka' },
